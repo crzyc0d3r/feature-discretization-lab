@@ -1,4 +1,4 @@
-# Feature Discretization Lab
+# Feature discretization for linear models
 
 A linear model can learn non-linear patterns — if you discretize the feature first.
 
@@ -23,29 +23,15 @@ column for `k` columns, which is the overfitting risk to keep in mind.
 
 | File | Responsibility |
 |---|---|
-| `data.py` | Synthetic dataset generators: `piecewise_age_spend` (step-shaped signal) and `skewed_income_default` (log-normal feature). |
-| `binning.py` | From-scratch discretization: bin-edge computation for both strategies, bin assignment, one-hot encoding, and a sklearn-style `Discretizer` (fit/transform) wrapper. |
-| `experiment.py` | Runs raw vs. equal-width vs. equal-frequency pipelines on both datasets, prints an R²/MSE table, asserts the expected ordering, and can plot the fitted step function. |
+| [`data.py`](data.py) | Synthetic dataset generators: `piecewise_age_spend` (step-shaped signal) and `skewed_income_default` (log-normal feature). |
+| [`binning.py`](binning.py) | From-scratch discretization: bin-edge computation for both strategies, bin assignment, one-hot encoding, and a sklearn-style `Discretizer` (fit/transform) wrapper. |
+| [`experiment.py`](experiment.py) | Runs raw vs. equal-width vs. equal-frequency pipelines on both datasets, prints an R²/MSE table, asserts the expected ordering, and can plot the fitted step function. |
 
 Flow: `data.py` produces `(X, y)` → `binning.Discretizer` turns `X` into one-hot
 bin indicators → `experiment.py` trains `LinearRegression` on each variant and
 compares test metrics.
 
-```mermaid
-flowchart LR
-    D[data.py<br/>synthetic X, y] --> S[train/test split]
-    S --> R[raw feature]
-    S --> W[Discretizer width<br/>equal-width bins]
-    S --> Q[Discretizer frequency<br/>quantile bins]
-    W --> OH1[one-hot indicators]
-    Q --> OH2[one-hot indicators]
-    R --> LR1[LinearRegression]
-    OH1 --> LR2[LinearRegression]
-    OH2 --> LR3[LinearRegression]
-    LR1 --> M[experiment.py<br/>R² / MSE table + plot]
-    LR2 --> M
-    LR3 --> M
-```
+![Feature discretization for linear models workflow from data.py to experiment.py](docs/architecture.svg)
 
 ## Run it
 
